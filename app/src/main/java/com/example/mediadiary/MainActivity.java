@@ -4,7 +4,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -24,9 +28,14 @@ public class MainActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
     private FloatingActionButton fabAdd;
+    private TextView tvEmpty;
+    private Spinner spFilterStatus, spFilterCategory;
     private AppDatabase db;
     private MediaRecordAdapter adapter;
     private List<MediaRecord> recordList = new ArrayList<>();
+
+    private String currentStatusFilter = "全部状态";
+    private String currentCategoryFilter = "全部分类";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +44,9 @@ public class MainActivity extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.recyclerView);
         fabAdd = findViewById(R.id.fabAdd);
+        tvEmpty = findViewById(R.id.tvEmpty);
+        spFilterStatus = findViewById(R.id.spFilterStatus);
+        spFilterCategory = findViewById(R.id.spFilterCategory);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new MediaRecordAdapter(recordList);
@@ -42,13 +54,58 @@ public class MainActivity extends AppCompatActivity {
 
         db = AppDatabase.getInstance(this);
 
+        initFilterSpinners();
+
         fabAdd.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AddEditActivity.class);
             startActivity(intent);
         });
 
-        // 标记看完按钮点击事件
+        // 标记看完按钮点击
         adapter.setOnFinishClickListener((position, record) -> showFinishDialog(record));
+
+        // 条目点击跳详情
+        adapter.setOnItemClickListener((position, record) -> {
+            Intent intent = new Intent(MainActivity.this, DetailActivity.class);
+            intent.putExtra(DetailActivity.EXTRA_RECORD_ID, record.getId());
+            startActivity(intent);
+        });
+    }
+
+    private void initFilterSpinners() {
+        // 状态筛选
+        ArrayAdapter<CharSequence> statusAdapter = ArrayAdapter.createFromResource(this,
+                R.array.filter_status_array, android.R.layout.simple_spinner_item);
+        statusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spFilterStatus.setAdapter(statusAdapter);
+
+        // 分类筛选
+        ArrayAdapter<CharSequence> categoryAdapter = ArrayAdapter.createFromResource(this,
+                R.array.filter_category_array, android.R.layout.simple_spinner_item);
+        categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spFilterCategory.setAdapter(categoryAdapter);
+
+        // 状态筛选监听
+        spFilterStatus.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                currentStatusFilter = parent.getItemAtPosition(position).toString();
+                loadData();
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        // 分类筛选监听
+        spFilterCategory.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                currentCategoryFilter = parent.getItemAtPosition(position).toString();
+                loadData();
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
     }
 
     @Override
@@ -59,14 +116,28 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadData() {
         new Thread(() -> {
-            List<MediaRecord> list = db.mediaDao().getAllRecords();
+            List<MediaRecord> list;
+            boolean statusAll = "全部状态".equals(currentStatusFilter);
+            boolean categoryAll = "全部分类".equals(currentCategoryFilter);
+
+            if (statusAll && categoryAll) {
+                list = db.mediaDao().getAllRecords();
+            } else if (statusAll) {
+                list = db.mediaDao().getRecordsByCategory(currentCategoryFilter);
+            } else if (categoryAll) {
+                list = db.mediaDao().getRecordsByStatus(currentStatusFilter);
+            } else {
+                list = db.mediaDao().getRecordsByStatusAndCategory(currentStatusFilter, currentCategoryFilter);
+            }
+
             runOnUiThread(() -> {
                 recordList = list;
                 adapter.setData(list);
+                // 空状态切换
+                tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
             });
         }).start();
     }
-
     // 弹出看完随记填写弹窗
     private void showFinishDialog(MediaRecord record) {
         View dialogView = LayoutInflater.from(this)

@@ -37,8 +37,13 @@ public class AddEditActivity extends AppCompatActivity {
     private Button btnSave, btnPickImage;
     private ImageView ivImage;
     private AppDatabase db;
-    private String currentImagePath = ""; // 保存选中的图片本地路径
+    private String currentImagePath = "";
 
+    private int recordId = -1;
+    private boolean isEditMode = false;
+    private MediaRecord editRecord;
+
+    public static final String EXTRA_RECORD_ID = "record_id";
     private static final int REQUEST_PERMISSION = 1001;
     private static final int REQUEST_PICK_IMAGE = 1002;
 
@@ -47,7 +52,6 @@ public class AddEditActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit);
 
-        // 初始化控件
         etTitle = findViewById(R.id.etTitle);
         etWishReason = findViewById(R.id.etWishReason);
         spCategory = findViewById(R.id.spCategory);
@@ -58,10 +62,18 @@ public class AddEditActivity extends AppCompatActivity {
         ivImage = findViewById(R.id.ivImage);
 
         db = AppDatabase.getInstance(this);
-
         initSpinners();
 
-        // 状态联动
+        // 判断是否为编辑模式
+        recordId = getIntent().getIntExtra(EXTRA_RECORD_ID, -1);
+        isEditMode = recordId != -1;
+        if (isEditMode) {
+            setTitle("编辑记录");
+            loadRecordData();
+        } else {
+            setTitle("新增记录");
+        }
+
         spStatus.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -72,11 +84,51 @@ public class AddEditActivity extends AppCompatActivity {
             public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        // 选择图片按钮
         btnPickImage.setOnClickListener(v -> checkPermissionAndPickImage());
-
-        // 保存按钮
         btnSave.setOnClickListener(v -> saveRecord());
+    }
+
+    private void loadRecordData() {
+        new Thread(() -> {
+            editRecord = db.mediaDao().getRecordById(recordId);
+            runOnUiThread(() -> {
+                if (editRecord == null) {
+                    Toast.makeText(this, "记录不存在", Toast.LENGTH_SHORT).show();
+                    finish();
+                    return;
+                }
+                etTitle.setText(editRecord.getTitle());
+                currentImagePath = editRecord.getImagePath() == null ? "" : editRecord.getImagePath();
+
+                // 回显图片
+                if (!currentImagePath.isEmpty()) {
+                    Bitmap bitmap = BitmapFactory.decodeFile(currentImagePath);
+                    if (bitmap != null) {
+                        ivImage.setImageBitmap(bitmap);
+                    }
+                }
+
+                // 回显下拉框选中项
+                setSpinnerSelection(spCategory, R.array.category_array, editRecord.getCategory());
+                setSpinnerSelection(spSource, R.array.source_array, editRecord.getSource());
+                setSpinnerSelection(spStatus, R.array.status_array, editRecord.getStatus());
+
+                etWishReason.setText(editRecord.getWishReason());
+            });
+        }).start();
+    }
+
+    private void setSpinnerSelection(Spinner spinner, int arrayResId, String value) {
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
+                arrayResId, android.R.layout.simple_spinner_item);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+        for (int i = 0; i < adapter.getCount(); i++) {
+            if (adapter.getItem(i).toString().equals(value)) {
+                spinner.setSelection(i);
+                break;
+            }
+        }
     }
 
     private void initSpinners() {
@@ -94,10 +146,11 @@ public class AddEditActivity extends AppCompatActivity {
                 R.array.status_array, android.R.layout.simple_spinner_item);
         statusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spStatus.setAdapter(statusAdapter);
-        spStatus.setSelection(0);
+        if (!isEditMode) {
+            spStatus.setSelection(0);
+        }
     }
 
-    // 检查权限并打开相册
     private void checkPermissionAndPickImage() {
         String permission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 ? Manifest.permission.READ_MEDIA_IMAGES
@@ -110,13 +163,11 @@ public class AddEditActivity extends AppCompatActivity {
         }
     }
 
-    // 打开系统相册
     private void openGallery() {
         Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
         startActivityForResult(intent, REQUEST_PICK_IMAGE);
     }
 
-    // 权限申请结果
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
@@ -129,17 +180,14 @@ public class AddEditActivity extends AppCompatActivity {
         }
     }
 
-    // 相册选择结果
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_PICK_IMAGE && resultCode == RESULT_OK && data != null) {
             Uri imageUri = data.getData();
             if (imageUri != null) {
-                // 复制图片到应用私有目录，返回本地路径
                 currentImagePath = copyImageToPrivateDir(imageUri);
                 if (!currentImagePath.isEmpty()) {
-                    // 显示图片
                     Bitmap bitmap = BitmapFactory.decodeFile(currentImagePath);
                     ivImage.setImageBitmap(bitmap);
                 } else {
@@ -149,7 +197,6 @@ public class AddEditActivity extends AppCompatActivity {
         }
     }
 
-    // 将选中的图片复制到应用私有目录，返回文件路径
     private String copyImageToPrivateDir(Uri uri) {
         try {
             String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());
@@ -185,16 +232,28 @@ public class AddEditActivity extends AppCompatActivity {
         String status = spStatus.getSelectedItem().toString();
         String wishReason = etWishReason.getText().toString().trim();
 
-        MediaRecord record = new MediaRecord();
-        record.setTitle(title);
-        record.setCategory(category);
-        record.setSource(source);
-        record.setStatus(status);
-        record.setWishReason(wishReason);
-        record.setImagePath(currentImagePath); // 保存图片路径
-
         new Thread(() -> {
-            db.mediaDao().insert(record);
+            if (isEditMode) {
+                // 编辑模式：更新
+                editRecord.setTitle(title);
+                editRecord.setCategory(category);
+                editRecord.setSource(source);
+                editRecord.setStatus(status);
+                editRecord.setWishReason(wishReason);
+                editRecord.setImagePath(currentImagePath);
+                db.mediaDao().update(editRecord);
+            } else {
+                // 新增模式：插入
+                MediaRecord record = new MediaRecord();
+                record.setTitle(title);
+                record.setCategory(category);
+                record.setSource(source);
+                record.setStatus(status);
+                record.setWishReason(wishReason);
+                record.setImagePath(currentImagePath);
+                db.mediaDao().insert(record);
+            }
+
             runOnUiThread(() -> {
                 Toast.makeText(this, "保存成功", Toast.LENGTH_SHORT).show();
                 finish();
