@@ -25,4 +25,19 @@
         <item>在看</item>
         <item>已看完</item>
     </string-array>
+
+    <!-- 筛选选项 -->
+    <string-array name="filter_status_array">
+        <item>全部状态</item>
+        <item>想看</item>
+        <item>在看</item>
+        <item>已看完</item>
+    </string-array>
+
+    <string-array name="filter_category_array">
+        <item>全部分类</item>
+        <item>电影</item>
+        <item>动漫</item>
+        <item>书籍</item>
+    </string-array>
 </resources>
