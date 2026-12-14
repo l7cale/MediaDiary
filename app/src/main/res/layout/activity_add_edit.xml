@@ -47,6 +47,35 @@
             android:layout_marginTop="12dp"
             android:visibility="visible"/>
 
+        <!-- 图片选择区域 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="配图（选填）"
+                android:textSize="14sp"/>
+
+            <ImageView
+                android:id="@+id/ivImage"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:scaleType="centerCrop"
+                android:layout_marginTop="8dp"
+                android:background="#f0f0f0"/>
+
+            <Button
+                android:id="@+id/btnPickImage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="从相册选择图片"
+                android:layout_marginTop="8dp"/>
+        </LinearLayout>
+
         <!-- 保存按钮 -->
         <Button
             android:id="@+id/btnSave"
