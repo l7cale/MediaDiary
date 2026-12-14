@@ -7,8 +7,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gap="12dp">
+        android:orientation="vertical">
 
         <!-- 标题输入 -->
         <EditText
@@ -22,19 +21,22 @@
         <Spinner
             android:id="@+id/spCategory"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"/>
 
         <!-- 来源下拉 -->
         <Spinner
             android:id="@+id/spSource"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"/>
 
         <!-- 状态下拉 -->
         <Spinner
             android:id="@+id/spStatus"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"/>
 
         <!-- 想看契机（仅想看状态显示） -->
         <EditText
@@ -42,6 +44,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="想看契机 / 种草原因（选填）"
+            android:layout_marginTop="12dp"
             android:visibility="visible"/>
 
         <!-- 保存按钮 -->
@@ -50,7 +53,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="保存记录"
-            android:layout_marginTop="8dp"/>
+            android:layout_marginTop="20dp"/>
 
     </LinearLayout>
 </ScrollView>
