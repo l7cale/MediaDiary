@@ -1,0 +1,144 @@
+package com.example.mediadiary;
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class DetailActivity extends AppCompatActivity {
+
+    private ImageView ivDetailImage;
+    private TextView tvTitle, tvCategory, tvStatus, tvSource;
+    private TextView tvWishReason, tvFinishTime, tvPlace, tvCompanion, tvFeeling;
+    private Button btnEdit, btnDelete;
+    private AppDatabase db;
+    private int recordId;
+    private MediaRecord currentRecord;
+
+    public static final String EXTRA_RECORD_ID = "record_id";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_detail);
+
+        initViews();
+        db = AppDatabase.getInstance(this);
+        recordId = getIntent().getIntExtra(EXTRA_RECORD_ID, -1);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadRecordDetail();
+    }
+
+    private void initViews() {
+        ivDetailImage = findViewById(R.id.ivDetailImage);
+        tvTitle = findViewById(R.id.tvDetailTitle);
+        tvCategory = findViewById(R.id.tvDetailCategory);
+        tvStatus = findViewById(R.id.tvDetailStatus);
+        tvSource = findViewById(R.id.tvDetailSource);
+        tvWishReason = findViewById(R.id.tvWishReason);
+        tvFinishTime = findViewById(R.id.tvFinishTime);
+        tvPlace = findViewById(R.id.tvPlace);
+        tvCompanion = findViewById(R.id.tvCompanion);
+        tvFeeling = findViewById(R.id.tvFeeling);
+        btnEdit = findViewById(R.id.btnEdit);
+        btnDelete = findViewById(R.id.btnDelete);
+
+        btnEdit.setOnClickListener(v -> {
+            Intent intent = new Intent(DetailActivity.this, AddEditActivity.class);
+            intent.putExtra(AddEditActivity.EXTRA_RECORD_ID, recordId);
+            startActivity(intent);
+        });
+
+        btnDelete.setOnClickListener(v -> showDeleteConfirm());
+    }
+
+    private void loadRecordDetail() {
+        new Thread(() -> {
+            currentRecord = db.mediaDao().getRecordById(recordId);
+            runOnUiThread(this::bindData);
+        }).start();
+    }
+
+    private void bindData() {
+        if (currentRecord == null) {
+            Toast.makeText(this, "记录不存在", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        tvTitle.setText(currentRecord.getTitle());
+        tvCategory.setText(currentRecord.getCategory());
+        tvStatus.setText(currentRecord.getStatus());
+        tvSource.setText("来源：" + currentRecord.getSource());
+
+        // 图片
+        String imagePath = currentRecord.getImagePath();
+        if (imagePath != null && !imagePath.isEmpty()) {
+            Bitmap bitmap = BitmapFactory.decodeFile(imagePath);
+            if (bitmap != null) {
+                ivDetailImage.setImageBitmap(bitmap);
+            }
+        }
+
+        // 想看契机
+        if (currentRecord.getWishReason() != null && !currentRecord.getWishReason().isEmpty()) {
+            tvWishReason.setText("种草契机：" + currentRecord.getWishReason());
+            tvWishReason.setVisibility(View.VISIBLE);
+        } else {
+            tvWishReason.setVisibility(View.GONE);
+        }
+
+        // 已看完信息
+        if ("已看完".equals(currentRecord.getStatus())) {
+            setTextIfNotEmpty(tvFinishTime, "完成时间：" + currentRecord.getFinishTime());
+            setTextIfNotEmpty(tvPlace, "地点：" + currentRecord.getPlace());
+            setTextIfNotEmpty(tvCompanion, "同行人：" + currentRecord.getCompanion());
+            setTextIfNotEmpty(tvFeeling, "随记：" + currentRecord.getFeeling());
+        } else {
+            tvFinishTime.setVisibility(View.GONE);
+            tvPlace.setVisibility(View.GONE);
+            tvCompanion.setVisibility(View.GONE);
+            tvFeeling.setVisibility(View.GONE);
+        }
+    }
+
+    private void setTextIfNotEmpty(TextView tv, String text) {
+        if (text != null && !text.replace("：", "").isEmpty()) {
+            tv.setText(text);
+            tv.setVisibility(View.VISIBLE);
+        } else {
+            tv.setVisibility(View.GONE);
+        }
+    }
+
+    private void showDeleteConfirm() {
+        new AlertDialog.Builder(this)
+                .setTitle("确认删除")
+                .setMessage("删除后无法恢复，确定要删除这条记录吗？")
+                .setPositiveButton("删除", (dialog, which) -> deleteRecord())
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void deleteRecord() {
+        new Thread(() -> {
+            db.mediaDao().delete(currentRecord);
+            runOnUiThread(() -> {
+                Toast.makeText(this, "已删除", Toast.LENGTH_SHORT).show();
+                finish();
+            });
+        }).start();
+    }
+}
