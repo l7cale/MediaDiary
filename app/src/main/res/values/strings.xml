@@ -1,3 +1,28 @@
 <resources>
-    <string name="app_name">MediaDiary</string>
+    <string name="app_name">影音阅读手账</string>
+
+    <!-- 分类 -->
+    <string-array name="category_array">
+        <item>电影</item>
+        <item>动漫</item>
+        <item>书籍</item>
+    </string-array>
+
+    <!-- 来源 -->
+    <string-array name="source_array">
+        <item>B站</item>
+        <item>爱奇艺</item>
+        <item>优酷</item>
+        <item>腾讯视频</item>
+        <item>实体书</item>
+        <item>Z_Library</item>
+        <item>其他</item>
+    </string-array>
+
+    <!-- 状态 -->
+    <string-array name="status_array">
+        <item>想看</item>
+        <item>在看</item>
+        <item>已看完</item>
+    </string-array>
 </resources>

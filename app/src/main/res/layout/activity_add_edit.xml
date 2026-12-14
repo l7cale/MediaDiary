@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gap="12dp">
+
+        <!-- 标题输入 -->
+        <EditText
+            android:id="@+id/etTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="名称（电影/动漫/书名）"
+            android:inputType="text"/>
+
+        <!-- 分类下拉 -->
+        <Spinner
+            android:id="@+id/spCategory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <!-- 来源下拉 -->
+        <Spinner
+            android:id="@+id/spSource"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <!-- 状态下拉 -->
+        <Spinner
+            android:id="@+id/spStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <!-- 想看契机（仅想看状态显示） -->
+        <EditText
+            android:id="@+id/etWishReason"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="想看契机 / 种草原因（选填）"
+            android:visibility="visible"/>
+
+        <!-- 保存按钮 -->
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="保存记录"
+            android:layout_marginTop="8dp"/>
+
+    </LinearLayout>
+</ScrollView>
