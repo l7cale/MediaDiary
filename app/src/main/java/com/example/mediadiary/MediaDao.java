@@ -27,4 +27,16 @@ public interface MediaDao {
     // 按状态查询（拓展功能用）
     @Query("SELECT * FROM media_records WHERE status = :status")
     List<MediaRecord> getRecordsByStatus(String status);
+
+    // 根据ID查询单条记录
+    @Query("SELECT * FROM media_records WHERE id = :id")
+    MediaRecord getRecordById(int id);
+
+    // 按分类查询
+    @Query("SELECT * FROM media_records WHERE category = :category ORDER BY id DESC")
+    List<MediaRecord> getRecordsByCategory(String category);
+
+    // 按状态+分类联合查询
+    @Query("SELECT * FROM media_records WHERE status = :status AND category = :category ORDER BY id DESC")
+    List<MediaRecord> getRecordsByStatusAndCategory(String status, String category);
 }
