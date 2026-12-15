@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg_page"
     android:padding="16dp">
 
     <!-- 最外层内容容器，明确垂直方向 -->
@@ -11,12 +13,19 @@
         android:orientation="vertical">
 
         <!-- 配图 -->
-        <ImageView
-            android:id="@+id/ivDetailImage"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:scaleType="centerCrop"
-            android:background="#f0f0f0"/>
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp">
+
+            <ImageView
+                android:id="@+id/ivDetailImage"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:scaleType="centerCrop"
+                android:background="#f0f0f0"/>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- 标题 -->
         <TextView
@@ -38,20 +47,20 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
-                android:textColor="#666666"/>
+                android:textColor="@color/text_secondary"/>
             <TextView
                 android:id="@+id/tvDetailStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
-                android:textColor="#666666"
+                android:textColor="@color/text_secondary"
                 android:layout_marginStart="12dp"/>
             <TextView
                 android:id="@+id/tvDetailSource"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
-                android:textColor="#666666"
+                android:textColor="@color/text_secondary"
                 android:layout_marginStart="12dp"/>
         </LinearLayout>
 
@@ -61,6 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:textColor="@color/text_title"
             android:textSize="14sp"/>
 
         <!-- 完成时间 -->
@@ -70,6 +80,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:textSize="14sp"
+            android:textColor="@color/text_title"
             android:visibility="gone"/>
 
         <!-- 地点 -->
@@ -79,6 +90,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textSize="14sp"
+            android:textColor="@color/text_title"
             android:visibility="gone"/>
 
         <!-- 同行人 -->
@@ -88,6 +100,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textSize="14sp"
+            android:textColor="@color/text_title"
             android:visibility="gone"/>
 
         <!-- 观后感 -->
@@ -98,6 +111,7 @@
             android:layout_marginTop="12dp"
             android:textSize="14sp"
             android:lineSpacingExtra="4dp"
+            android:textColor="@color/text_title"
             android:visibility="gone"/>
 
         <!-- 底部按钮 -->
@@ -112,7 +126,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="编辑"/>
+                android:text="编辑"
+                android:background="@drawable/bg_btn_primary"
+                android:textColor="#FFFFFF"/>
 
             <Button
                 android:id="@+id/btnDelete"
@@ -120,7 +136,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="12dp"
-                android:text="删除"/>
+                android:text="删除"
+                android:background="@drawable/bg_edit_text"
+                android:textColor="@color/text_title"/>
         </LinearLayout>
 
     </LinearLayout>

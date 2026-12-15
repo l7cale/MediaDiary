@@ -1,27 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:background="@color/bg_page"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="16dp"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="32dp">
 
         <!-- 标题输入 -->
         <EditText
             android:id="@+id/etTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:hint="名称（电影/动漫/书名）"
-            android:inputType="text"/>
+            android:inputType="text"
+            android:background="@drawable/bg_edit_text"
+            android:textColor="@color/text_title"
+            android:textColorHint="@color/text_hint"/>
 
         <!-- 分类下拉 -->
         <Spinner
             android:id="@+id/spCategory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="12dp"/>
 
         <!-- 来源下拉 -->
@@ -29,6 +40,7 @@
             android:id="@+id/spSource"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="12dp"/>
 
         <!-- 状态下拉 -->
@@ -36,6 +48,7 @@
             android:id="@+id/spStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:layout_marginTop="12dp"/>
 
         <!-- 想看契机（仅想看状态显示） -->
@@ -43,8 +56,12 @@
             android:id="@+id/etWishReason"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
             android:hint="想看契机 / 种草原因（选填）"
             android:layout_marginTop="12dp"
+            android:background="@drawable/bg_edit_text"
+            android:textColor="@color/text_title"
+            android:textColorHint="@color/text_hint"
             android:visibility="visible"/>
 
         <!-- 图片选择区域 -->
@@ -57,32 +74,55 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:text="配图（选填）"
-                android:textSize="14sp"/>
+                android:textSize="14sp"
+                android:textColor="@color/text_title"/>
 
-            <ImageView
-                android:id="@+id/ivImage"
+            <!-- 用CardView实现图片圆角 -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
-                android:scaleType="centerCrop"
                 android:layout_marginTop="8dp"
-                android:background="#f0f0f0"/>
+                app:cardCornerRadius="8dp"
+                app:cardElevation="0dp">
 
-            <Button
+                <ImageView
+                    android:id="@+id/ivImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:background="@color/divider"/>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPickImage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="从相册选择图片"
-                android:layout_marginTop="8dp"/>
+                android:layout_marginTop="12dp"
+                android:textColor="@color/colorPrimary"
+                android:textSize="13sp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp"
+                app:backgroundTint="@android:color/transparent"
+                app:strokeColor="@color/colorPrimary"
+                app:strokeWidth="1dp"
+                app:cornerRadius="8dp"/>
         </LinearLayout>
 
         <!-- 保存按钮 -->
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="保存记录"
-            android:layout_marginTop="20dp"/>
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:layout_marginTop="24dp"
+            android:paddingVertical="12dp"
+            app:backgroundTint="@color/colorPrimary"
+            app:cornerRadius="8dp"/>
 
     </LinearLayout>
 </ScrollView>
