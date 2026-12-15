@@ -39,4 +39,14 @@ public interface MediaDao {
     // 按状态+分类联合查询
     @Query("SELECT * FROM media_records WHERE status = :status AND category = :category ORDER BY id DESC")
     List<MediaRecord> getRecordsByStatusAndCategory(String status, String category);
+
+    // 联合查询：支持状态筛选、分类筛选、标题模糊搜索
+    @Query("SELECT * FROM media_records " +
+            "WHERE (:statusAll = 1 OR status = :status) " +
+            "AND (:categoryAll = 1 OR category = :category) " +
+            "AND (:keyword = '' OR title LIKE '%' || :keyword || '%') " +
+            "ORDER BY id DESC")
+    List<MediaRecord> getFilteredRecords(boolean statusAll, String status,
+                                         boolean categoryAll, String category,
+                                         String keyword);
 }
