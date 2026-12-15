@@ -1,10 +1,14 @@
 package com.example.mediadiary;
 
+import androidx.core.content.ContextCompat;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -63,13 +67,28 @@ public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.
             holder.ivThumb.setImageResource(android.R.color.darker_gray);
         }
 
-        // 已看完的条目，按钮置灰不可点
-        if ("已看完".equals(item.getStatus())) {
+        // 状态标签与按钮样式联动
+        if ("想看".equals(item.getStatus())) {
+            holder.tvStatus.setBackgroundResource(R.drawable.bg_tag_wish);
+            holder.btnFinish.setVisibility(View.VISIBLE);
+            holder.btnFinish.setEnabled(true);
+            holder.btnFinish.setText("标记为已看完");
+            holder.btnFinish.setBackgroundTintList(ColorStateList.valueOf(
+                    ContextCompat.getColor(holder.itemView.getContext(), R.color.colorPrimary)
+            ));
+        } else if ("在看".equals(item.getStatus())) {
+            holder.tvStatus.setBackgroundResource(R.drawable.bg_tag_watching);
+            holder.btnFinish.setVisibility(View.VISIBLE);
+            holder.btnFinish.setEnabled(true);
+            holder.btnFinish.setText("标记为已看完");
+            holder.btnFinish.setBackgroundTintList(ColorStateList.valueOf(
+                    ContextCompat.getColor(holder.itemView.getContext(), R.color.colorPrimary)
+            ));
+        } else {
+            holder.tvStatus.setBackgroundResource(R.drawable.bg_tag_finished);
             holder.btnFinish.setText("已完成");
             holder.btnFinish.setEnabled(false);
-        } else {
-            holder.btnFinish.setText("标记为已看完");
-            holder.btnFinish.setEnabled(true);
+            holder.btnFinish.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#C8E6C9")));
         }
 
         // 按钮点击事件
