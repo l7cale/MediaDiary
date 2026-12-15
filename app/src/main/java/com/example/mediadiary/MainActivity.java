@@ -2,6 +2,8 @@ package com.example.mediadiary;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
@@ -37,6 +39,9 @@ public class MainActivity extends AppCompatActivity {
     private String currentStatusFilter = "全部状态";
     private String currentCategoryFilter = "全部分类";
 
+    private EditText etSearch;
+    private String searchKeyword = "";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -53,6 +58,23 @@ public class MainActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         db = AppDatabase.getInstance(this);
+
+        etSearch = findViewById(R.id.etSearch);
+        // 输入文字实时搜索
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                searchKeyword = s.toString().trim();
+                loadData();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
 
         initFilterSpinners();
 
@@ -116,28 +138,23 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadData() {
         new Thread(() -> {
-            List<MediaRecord> list;
             boolean statusAll = "全部状态".equals(currentStatusFilter);
             boolean categoryAll = "全部分类".equals(currentCategoryFilter);
 
-            if (statusAll && categoryAll) {
-                list = db.mediaDao().getAllRecords();
-            } else if (statusAll) {
-                list = db.mediaDao().getRecordsByCategory(currentCategoryFilter);
-            } else if (categoryAll) {
-                list = db.mediaDao().getRecordsByStatus(currentStatusFilter);
-            } else {
-                list = db.mediaDao().getRecordsByStatusAndCategory(currentStatusFilter, currentCategoryFilter);
-            }
+            List<MediaRecord> list = db.mediaDao().getFilteredRecords(
+                    statusAll, currentStatusFilter,
+                    categoryAll, currentCategoryFilter,
+                    searchKeyword
+            );
 
             runOnUiThread(() -> {
                 recordList = list;
                 adapter.setData(list);
-                // 空状态切换
                 tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
             });
         }).start();
     }
+
     // 弹出看完随记填写弹窗
     private void showFinishDialog(MediaRecord record) {
         View dialogView = LayoutInflater.from(this)
