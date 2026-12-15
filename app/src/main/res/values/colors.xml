@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- 主色：柔和森系绿 -->
+    <color name="colorPrimary">#66BB6A</color>
+    <color name="colorPrimaryDark">#4CAF50</color>
+
+    <!-- 页面与卡片背景 -->
+    <color name="bg_page">#F5F7FA</color>
+    <color name="bg_card">#FFFFFF</color>
+
+    <!-- 文字层级 -->
+    <color name="text_title">#2C3E50</color>
+    <color name="text_secondary">#7F8C8D</color>
+    <color name="text_hint">#BDC3C7</color>
+
+    <!-- 状态标签色（保留区分度，不全部用绿） -->
+    <color name="tag_wish">#FF9F43</color>
+    <color name="tag_watching">#26C6DA</color>
+    <color name="tag_finished">#43A047</color>
+
+    <!-- 分割线/边框 -->
+    <color name="divider">#ECEFF1</color>
 </resources>
