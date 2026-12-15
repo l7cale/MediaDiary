@@ -115,7 +115,7 @@ public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.
         this.itemClickListener = listener;
     }
 
-    static class ViewHolder extends RecyclerView.ViewHolder {
+    public static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView ivThumb;
         TextView tvTitle, tvCategory, tvStatus, tvSource;
         Button btnFinish;
