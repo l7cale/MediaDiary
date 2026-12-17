@@ -121,24 +121,34 @@
             android:orientation="horizontal"
             android:layout_marginTop="24dp">
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEdit"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="编辑"
-                android:background="@drawable/bg_btn_primary"
-                android:textColor="#FFFFFF"/>
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
+                app:backgroundTint="@color/colorPrimary"
+                app:cornerRadius="8dp"
+                app:elevation="0dp" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="12dp"
                 android:text="删除"
-                android:background="@drawable/bg_edit_text"
-                android:textColor="@color/text_title"/>
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
+                android:layout_marginStart="12dp"
+                app:backgroundTint="@color/colorPrimary"
+                app:cornerRadius="8dp"
+                app:elevation="0dp" />
         </LinearLayout>
 
     </LinearLayout>
