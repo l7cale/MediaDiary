@@ -49,4 +49,17 @@ public interface MediaDao {
     List<MediaRecord> getFilteredRecords(boolean statusAll, String status,
                                          boolean categoryAll, String category,
                                          String keyword);
+
+    // 按状态查询
+    @Query("SELECT * FROM media_records WHERE status = :status ORDER BY id DESC")
+    List<MediaRecord> getRecordsByStatus(String status);
+
+    // 按状态+关键词搜索
+    @Query("SELECT * FROM media_records WHERE status = :status AND title LIKE '%' || :keyword || '%' ORDER BY id DESC")
+    List<MediaRecord> getRecordsByStatusAndKeyword(String status, String keyword);
+
+    // 按状态+分类筛选
+    @Query("SELECT * FROM media_records WHERE status = :status AND category = :category ORDER BY id DESC")
+    List<MediaRecord> getRecordsByStatusAndCategory(String status, String category);
+
 }

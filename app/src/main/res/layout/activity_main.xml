@@ -4,6 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg_page"
     android:fitsSystemWindows="true">
 
     <LinearLayout
@@ -19,49 +20,48 @@
             android:hint="搜索名称"
             android:inputType="text"
             android:imeOptions="actionSearch"
-            android:background="@android:drawable/edit_text"
+            android:background="@drawable/bg_edit_text"
             android:textColor="@color/text_title"
-            android:textColorHint="@color/text_hint"/>
+            android:textColorHint="@color/text_hint"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"/>
 
-        <!-- 筛选栏 -->
+        <!-- 分类筛选 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp">
-
-            <Spinner
-                android:id="@+id/spFilterStatus"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"/>
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp">
 
             <Spinner
                 android:id="@+id/spFilterCategory"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"/>
+                android:minHeight="48dp"/>
         </LinearLayout>
 
-        <!-- 列表容器 -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerView"
+        <!-- Tab 标签栏 -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tabLayout"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:padding="8dp"/>
+            android:layout_height="wrap_content"
+            android:background="@color/bg_card"
+            app:tabMode="fixed"
+            app:tabGravity="fill"
+            app:tabTextColor="@color/text_secondary"
+            app:tabSelectedTextColor="@color/colorPrimary"
+            app:tabIndicatorColor="@color/colorPrimary"/>
+
+        <!-- 页面滑动容器 -->
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/viewPager2"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
 
     </LinearLayout>
-
-    <!-- 空数据提示 -->
-    <TextView
-        android:id="@+id/tvEmpty"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="还没有记录，点击右下角添加吧"
-        android:layout_gravity="center"
-        android:visibility="gone"/>
 
     <!-- 悬浮添加按钮 -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton

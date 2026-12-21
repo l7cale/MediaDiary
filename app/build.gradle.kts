@@ -39,6 +39,8 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+    implementation("com.google.android.material:material:1.6.1")
+    implementation("androidx.viewpager2:viewpager2:1.0.0")
     // Room 数据库依赖
     implementation("androidx.room:room-runtime:2.6.1")
     annotationProcessor("androidx.room:room-compiler:2.6.1")
