@@ -24,6 +24,7 @@ public class DetailActivity extends AppCompatActivity {
     private MediaRecord currentRecord;
 
     public static final String EXTRA_RECORD_ID = "record_id";
+    private static final int REQUEST_EDIT = 2001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,7 +59,7 @@ public class DetailActivity extends AppCompatActivity {
         btnEdit.setOnClickListener(v -> {
             Intent intent = new Intent(DetailActivity.this, AddEditActivity.class);
             intent.putExtra(AddEditActivity.EXTRA_RECORD_ID, recordId);
-            startActivity(intent);
+            startActivityForResult(intent, REQUEST_EDIT);
         });
 
         btnDelete.setOnClickListener(v -> showDeleteConfirm());
@@ -74,6 +75,7 @@ public class DetailActivity extends AppCompatActivity {
     private void bindData() {
         if (currentRecord == null) {
             Toast.makeText(this, "记录不存在", Toast.LENGTH_SHORT).show();
+            setResult(RESULT_OK);
             finish();
             return;
         }
@@ -137,8 +139,21 @@ public class DetailActivity extends AppCompatActivity {
             db.mediaDao().delete(currentRecord);
             runOnUiThread(() -> {
                 Toast.makeText(this, "已删除", Toast.LENGTH_SHORT).show();
+                setResult(RESULT_OK);
                 finish();
             });
         }).start();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        // 编辑页保存成功返回
+        if (requestCode == REQUEST_EDIT && resultCode == RESULT_OK) {
+            // 刷新当前详情页数据
+            loadRecordDetail();
+            // 把结果继续回传给首页，让首页列表同步刷新
+            setResult(RESULT_OK);
+        }
     }
 }

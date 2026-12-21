@@ -256,6 +256,7 @@ public class AddEditActivity extends AppCompatActivity {
 
             runOnUiThread(() -> {
                 Toast.makeText(this, "保存成功", Toast.LENGTH_SHORT).show();
+                setResult(RESULT_OK);
                 finish();
             });
         }).start();
