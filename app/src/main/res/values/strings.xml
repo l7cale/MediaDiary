@@ -23,7 +23,6 @@
     <string-array name="status_array">
         <item>想看</item>
         <item>在看</item>
-        <item>已看完</item>
     </string-array>
 
     <!-- 筛选选项 -->
