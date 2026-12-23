@@ -73,6 +73,28 @@
             android:textSize="14sp"
             android:visibility="gone"/>
 
+        <!-- 置顶开关 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="置顶该记录"
+                android:textColor="@color/text_title"
+                android:textSize="14sp"/>
+
+            <Switch
+                android:id="@+id/switchTop"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"/>
+        </LinearLayout>
+
         <!-- 评分（仅已看完显示） -->
         <LinearLayout
             android:id="@+id/layoutRating"
