@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="YellowRatingBar" parent="ThemeOverlay.AppCompat.Light">
+        <item name="colorControlNormal">#E0E0E0</item>
+        <item name="colorControlActivated">#FFD600</item>
+        <item name="colorControlHighlight">#FFD600</item>
+    </style>
+</resources>

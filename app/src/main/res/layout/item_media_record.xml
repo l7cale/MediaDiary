@@ -71,6 +71,17 @@
                     android:textSize="12sp"
                     android:textColor="#888888"
                     android:layout_marginStart="8dp"/>
+
+                <RatingBar
+                    android:id="@+id/ratingBarItem"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:numStars="5"
+                    android:isIndicator="true"
+                    android:stepSize="0.5"
+                    style="?android:attr/ratingBarStyleSmall"
+                    android:layout_marginStart="8dp"
+                    android:theme="@style/YellowRatingBar"/>
             </LinearLayout>
 
             <!-- 标记看完按钮 -->

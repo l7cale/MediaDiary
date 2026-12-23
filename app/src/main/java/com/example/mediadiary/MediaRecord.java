@@ -19,6 +19,11 @@ public class MediaRecord {
     private String companion;    // 同行人
     private String feeling;      // 观后感
     private String imagePath;    // 本地图片路径
+    private float rating; // 评分，0-5星
+
+    // getter 和 setter
+    public float getRating() { return rating; }
+    public void setRating(float rating) { this.rating = rating; }
 
     // Room 需要无参构造
     public MediaRecord() {}

@@ -18,7 +18,7 @@ import java.util.List;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.widget.ImageView;
-
+import android.widget.RatingBar;
 
 public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.ViewHolder> {
 
@@ -68,6 +68,7 @@ public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.
         }
 
         // 状态标签与按钮样式联动
+        // 状态标签、按钮、评分联动
         if ("想看".equals(item.getStatus())) {
             holder.tvStatus.setBackgroundResource(R.drawable.bg_tag_wish);
             holder.btnFinish.setVisibility(View.VISIBLE);
@@ -76,6 +77,9 @@ public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.
             holder.btnFinish.setBackgroundTintList(ColorStateList.valueOf(
                     ContextCompat.getColor(holder.itemView.getContext(), R.color.colorPrimary)
             ));
+            // 非已看完状态隐藏评分
+            holder.ratingBarItem.setVisibility(View.GONE);
+
         } else if ("在看".equals(item.getStatus())) {
             holder.tvStatus.setBackgroundResource(R.drawable.bg_tag_watching);
             holder.btnFinish.setVisibility(View.VISIBLE);
@@ -84,12 +88,19 @@ public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.
             holder.btnFinish.setBackgroundTintList(ColorStateList.valueOf(
                     ContextCompat.getColor(holder.itemView.getContext(), R.color.colorPrimary)
             ));
+            // 非已看完状态隐藏评分
+            holder.ratingBarItem.setVisibility(View.GONE);
+
         } else {
             holder.tvStatus.setBackgroundResource(R.drawable.bg_tag_finished);
             holder.btnFinish.setText("已完成");
             holder.btnFinish.setEnabled(false);
             holder.btnFinish.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#C8E6C9")));
+            // 已看完显示评分并赋值
+            holder.ratingBarItem.setVisibility(View.VISIBLE);
+            holder.ratingBarItem.setRating(item.getRating());
         }
+
 
         // 按钮点击事件
         holder.btnFinish.setOnClickListener(v -> {
@@ -106,7 +117,7 @@ public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.
         });
     }
 
-    // 新增：条目点击回调
+    // 条目点击回调
     private OnItemClickListener itemClickListener;
     public interface OnItemClickListener {
         void onItemClick(int position, MediaRecord record);
@@ -119,6 +130,7 @@ public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.
         ImageView ivThumb;
         TextView tvTitle, tvCategory, tvStatus, tvSource;
         Button btnFinish;
+        RatingBar ratingBarItem;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -128,6 +140,7 @@ public class MediaRecordAdapter extends RecyclerView.Adapter<MediaRecordAdapter.
             tvStatus = itemView.findViewById(R.id.tvStatus);
             tvSource = itemView.findViewById(R.id.tvSource);
             btnFinish = itemView.findViewById(R.id.btnFinish);
+            ratingBarItem = itemView.findViewById(R.id.ratingBarItem);
         }
     }
 

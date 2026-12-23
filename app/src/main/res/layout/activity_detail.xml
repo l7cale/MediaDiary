@@ -6,7 +6,6 @@
     android:background="@color/bg_page"
     android:padding="16dp">
 
-    <!-- 最外层内容容器，明确垂直方向 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -36,7 +35,7 @@
             android:textStyle="bold"
             android:layout_marginTop="16dp"/>
 
-        <!-- 基础信息：横向排列，节省垂直空间 -->
+        <!-- 基础信息 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -71,7 +70,37 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:textColor="@color/text_title"
-            android:textSize="14sp"/>
+            android:textSize="14sp"
+            android:visibility="gone"/>
+
+        <!-- 评分（仅已看完显示） -->
+        <LinearLayout
+            android:id="@+id/layoutRating"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="评分"
+                android:textColor="@color/text_title"
+                android:textSize="14sp"/>
+
+            <RatingBar
+                android:id="@+id/ratingBarDetail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:numStars="5"
+                android:isIndicator="true"
+                android:stepSize="0.5"
+                style="?android:attr/ratingBarStyleSmall"
+                android:theme="@style/YellowRatingBar"
+                android:layout_marginStart="8dp"/>
+        </LinearLayout>
 
         <!-- 完成时间 -->
         <TextView
@@ -129,7 +158,6 @@
                 android:text="编辑"
                 android:textColor="@android:color/white"
                 android:textSize="14sp"
-                android:paddingHorizontal="12dp"
                 android:paddingVertical="10dp"
                 app:backgroundTint="@color/colorPrimary"
                 app:cornerRadius="8dp"
@@ -140,12 +168,11 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginStart="12dp"
                 android:text="删除"
                 android:textColor="@android:color/white"
                 android:textSize="14sp"
-                android:paddingHorizontal="12dp"
                 android:paddingVertical="10dp"
-                android:layout_marginStart="12dp"
                 app:backgroundTint="@color/colorPrimary"
                 app:cornerRadius="8dp"
                 app:elevation="0dp" />
