@@ -4,12 +4,20 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.RatingBar;
+import android.widget.Toast;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
@@ -29,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
 
     private String currentCategoryFilter = "全部分类";
     private String searchKeyword = "";
+    private AppDatabase db;
 
     // 给 Fragment 调用的公共方法
     public String getCurrentCategoryFilter() { return currentCategoryFilter; }
@@ -44,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
         tabLayout = findViewById(R.id.tabLayout);
         viewPager2 = findViewById(R.id.viewPager2);
         fabAdd = findViewById(R.id.fabAdd);
+        db = AppDatabase.getInstance(this);
 
         // 初始化分页
         pagerAdapter = new ViewPagerAdapter(this);
@@ -73,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 currentCategoryFilter = parent.getItemAtPosition(position).toString();
-                refreshCurrentFragment();
+                refreshAllFragments();
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
@@ -88,7 +98,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 searchKeyword = s.toString().trim();
-                refreshCurrentFragment();
+                refreshAllFragments();
             }
 
             @Override
@@ -97,15 +107,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // 刷新当前显示的页面
-    private void refreshCurrentFragment() {
-        int current = viewPager2.getCurrentItem();
-        Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + current);
-        if (fragment instanceof WishFragment) {
-            ((WishFragment) fragment).loadData();
-        } else if (fragment instanceof WatchingFragment) {
-            ((WatchingFragment) fragment).loadData();
-        } else if (fragment instanceof FinishedFragment) {
-            ((FinishedFragment) fragment).loadData();
+    private void refreshAllFragments() {
+        for (int i = 0; i < pagerAdapter.getItemCount(); i++) {
+            Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + i);
+            if (fragment instanceof WishFragment) {
+                ((WishFragment) fragment).loadData();
+            } else if (fragment instanceof WatchingFragment) {
+                ((WatchingFragment) fragment).loadData();
+            } else if (fragment instanceof FinishedFragment) {
+                ((FinishedFragment) fragment).loadData();
+            }
         }
     }
 
@@ -116,10 +127,43 @@ public class MainActivity extends AppCompatActivity {
         startActivityForResult(intent, 1002);
     }
 
-    // 标记已看完弹窗（你原来的逻辑移到这里）
+    // 标记已看完弹窗
     public void showFinishDialog(MediaRecord record) {
-        // 粘贴你之前写好的弹窗代码
-        // 保存完成后调用 refreshCurrentFragment() 刷新
+        // 加载弹窗布局
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_finish_record, null);
+        RatingBar ratingBar = dialogView.findViewById(R.id.ratingBar);
+
+        new AlertDialog.Builder(this)
+                .setTitle("标记为已看完")
+                .setView(dialogView)
+                .setPositiveButton("保存", (dialog, which) -> {
+                    // 获取输入内容
+                    String place = ((EditText) dialogView.findViewById(R.id.etPlace)).getText().toString().trim();
+                    String companion = ((EditText) dialogView.findViewById(R.id.etCompanion)).getText().toString().trim();
+                    String feeling = ((EditText) dialogView.findViewById(R.id.etFeeling)).getText().toString().trim();
+                    float rating = ratingBar.getRating();
+
+                    // 获取当前时间
+                    String currentTime = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date());
+
+                    // 更新记录
+                    new Thread(() -> {
+                        record.setStatus("已看完");
+                        record.setFinishTime(currentTime);
+                        record.setPlace(place);
+                        record.setCompanion(companion);
+                        record.setFeeling(feeling);
+                        record.setRating(rating);
+                        db.mediaDao().update(record);
+
+                        runOnUiThread(() -> {
+                            Toast.makeText(this, "已标记完成", Toast.LENGTH_SHORT).show();
+                            refreshAllFragments();
+                        });
+                    }).start();
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     @Override
@@ -127,7 +171,7 @@ public class MainActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
         // 新增/编辑/删除返回后刷新
         if (resultCode == RESULT_OK) {
-            refreshCurrentFragment();
+            refreshAllFragments();
         }
     }
 }

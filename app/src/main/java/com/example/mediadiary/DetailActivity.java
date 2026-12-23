@@ -9,6 +9,8 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.LinearLayout;
+import android.widget.RatingBar;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,6 +24,8 @@ public class DetailActivity extends AppCompatActivity {
     private AppDatabase db;
     private int recordId;
     private MediaRecord currentRecord;
+    private LinearLayout layoutRating;
+    private RatingBar ratingBarDetail;
 
     public static final String EXTRA_RECORD_ID = "record_id";
     private static final int REQUEST_EDIT = 2001;
@@ -55,6 +59,8 @@ public class DetailActivity extends AppCompatActivity {
         tvFeeling = findViewById(R.id.tvFeeling);
         btnEdit = findViewById(R.id.btnEdit);
         btnDelete = findViewById(R.id.btnDelete);
+        layoutRating = findViewById(R.id.layoutRating);
+        ratingBarDetail = findViewById(R.id.ratingBarDetail);
 
         btnEdit.setOnClickListener(v -> {
             Intent intent = new Intent(DetailActivity.this, AddEditActivity.class);
@@ -104,11 +110,18 @@ public class DetailActivity extends AppCompatActivity {
 
         // 已看完信息
         if ("已看完".equals(currentRecord.getStatus())) {
+            // 显示评分
+            layoutRating.setVisibility(View.VISIBLE);
+            ratingBarDetail.setRating(currentRecord.getRating());
+
             setTextIfNotEmpty(tvFinishTime, "完成时间：" + currentRecord.getFinishTime());
             setTextIfNotEmpty(tvPlace, "地点：" + currentRecord.getPlace());
             setTextIfNotEmpty(tvCompanion, "同行人：" + currentRecord.getCompanion());
             setTextIfNotEmpty(tvFeeling, "随记：" + currentRecord.getFeeling());
         } else {
+            // 非已看完隐藏评分和完成信息
+            layoutRating.setVisibility(View.GONE);
+
             tvFinishTime.setVisibility(View.GONE);
             tvPlace.setVisibility(View.GONE);
             tvCompanion.setVisibility(View.GONE);

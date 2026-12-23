@@ -69,9 +69,11 @@ public class AddEditActivity extends AppCompatActivity {
         isEditMode = recordId != -1;
         if (isEditMode) {
             setTitle("编辑记录");
+            spStatus.setEnabled(false); // 新增这一行：编辑模式禁用状态选择
             loadRecordData();
         } else {
             setTitle("新增记录");
+            spStatus.setEnabled(true); // 新增模式保持可选择
         }
 
         spStatus.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
