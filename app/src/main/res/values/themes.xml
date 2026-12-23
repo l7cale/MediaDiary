@@ -1,9 +1,23 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.MediaDiary" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 应用全局主题 -->
+    <style name="Theme.MediaDiary" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <!-- 主色调，绿色 -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryVariant">@color/colorPrimary</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+
+        <!-- 状态栏配置：浅色背景 + 深色文字 -->
+        <item name="android:statusBarColor">@color/bg_page</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+        <!-- 页面默认背景，绿色-->
+        <item name="android:windowBackground">@color/bg_page</item>
     </style>
 
-    <style name="Theme.MediaDiary" parent="Base.Theme.MediaDiary" />
+    <style name="YellowRatingBar" parent="ThemeOverlay.AppCompat.Light">
+        <item name="colorControlNormal">#E0E0E0</item>
+        <item name="colorControlActivated">#FFD600</item>
+        <item name="colorControlHighlight">#FFD600</item>
+    </style>
 </resources>

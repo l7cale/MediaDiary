@@ -35,6 +35,9 @@
             android:name=".DetailActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".HistoryActivity"
+            android:label="浏览历史"/>
     </application>
 
 </manifest>
