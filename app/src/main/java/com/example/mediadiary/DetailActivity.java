@@ -1,6 +1,7 @@
 package com.example.mediadiary;
 
 import android.content.Intent;
+import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
@@ -28,6 +29,7 @@ public class DetailActivity extends AppCompatActivity {
     private LinearLayout layoutRating;
     private RatingBar ratingBarDetail;
     private Switch switchTop;
+    private HistoryDBHelper historyDbHelper;
 
     public static final String EXTRA_RECORD_ID = "record_id";
     private static final int REQUEST_EDIT = 2001;
@@ -64,6 +66,7 @@ public class DetailActivity extends AppCompatActivity {
         layoutRating = findViewById(R.id.layoutRating);
         ratingBarDetail = findViewById(R.id.ratingBarDetail);
         switchTop = findViewById(R.id.switchTop);
+        historyDbHelper = new HistoryDBHelper(this);
 
         btnEdit.setOnClickListener(v -> {
             Intent intent = new Intent(DetailActivity.this, AddEditActivity.class);
@@ -92,6 +95,7 @@ public class DetailActivity extends AppCompatActivity {
         }).start();
     }
 
+
     private void bindData() {
         if (currentRecord == null) {
             Toast.makeText(this, "记录不存在", Toast.LENGTH_SHORT).show();
@@ -99,6 +103,8 @@ public class DetailActivity extends AppCompatActivity {
             finish();
             return;
         }
+
+        saveBrowseHistory();
 
         tvTitle.setText(currentRecord.getTitle());
         tvCategory.setText(currentRecord.getCategory());
@@ -171,6 +177,24 @@ public class DetailActivity extends AppCompatActivity {
                 setResult(RESULT_OK);
                 finish();
             });
+        }).start();
+    }
+
+    private void saveBrowseHistory() {
+        new Thread(() -> {
+            // 获取当前时间
+            String currentTime = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault())
+                    .format(new java.util.Date());
+
+            SQLiteDatabase dbHistory = historyDbHelper.getWritableDatabase();
+            android.content.ContentValues values = new android.content.ContentValues();
+            values.put("record_id", recordId);
+            values.put("browse_time", currentTime);
+
+            // 先删除旧记录，同一条只保留最新一次
+            dbHistory.delete(HistoryDBHelper.TABLE_NAME, "record_id=?", new String[]{String.valueOf(recordId)});
+            dbHistory.insert(HistoryDBHelper.TABLE_NAME, null, values);
+            dbHistory.close();
         }).start();
     }
 

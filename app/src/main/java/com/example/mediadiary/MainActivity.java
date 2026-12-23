@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.RatingBar;
@@ -38,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
     private String currentCategoryFilter = "全部分类";
     private String searchKeyword = "";
     private AppDatabase db;
+    private Button btnHistory;
 
     // 给 Fragment 调用的公共方法
     public String getCurrentCategoryFilter() { return currentCategoryFilter; }
@@ -53,6 +55,8 @@ public class MainActivity extends AppCompatActivity {
         tabLayout = findViewById(R.id.tabLayout);
         viewPager2 = findViewById(R.id.viewPager2);
         fabAdd = findViewById(R.id.fabAdd);
+        btnHistory = findViewById(R.id.btnHistory);
+
         db = AppDatabase.getInstance(this);
 
         // 初始化分页
@@ -66,6 +70,12 @@ public class MainActivity extends AppCompatActivity {
 
         initCategorySpinner();
         initSearchListener();
+
+        // 历史按钮点击事件
+        btnHistory.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, HistoryActivity.class);
+            startActivity(intent);
+        });
 
         fabAdd.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, AddEditActivity.class);
