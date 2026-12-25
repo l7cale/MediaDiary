@@ -38,6 +38,9 @@
         <activity
             android:name=".HistoryActivity"
             android:label="浏览历史"/>
+        <activity
+            android:name=".CategoryManagerActivity"
+            android:label="分类管理"/>
     </application>
 
 </manifest>

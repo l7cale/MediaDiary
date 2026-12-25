@@ -53,6 +53,20 @@
                 app:backgroundTint="@color/colorPrimary"
                 app:cornerRadius="0dp"
                 app:elevation="0dp"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tvManageCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="管理"
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="0dp"
+                app:backgroundTint="@color/colorPrimary"
+                app:cornerRadius="0dp"
+                app:elevation="0dp"/>
         </LinearLayout>
 
         <!-- Tab 标签栏 -->

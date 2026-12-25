@@ -28,6 +28,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 public class AddEditActivity extends AppCompatActivity {
@@ -42,6 +43,8 @@ public class AddEditActivity extends AppCompatActivity {
     private int recordId = -1;
     private boolean isEditMode = false;
     private MediaRecord editRecord;
+    private CategoryManager categoryManager;
+    private ArrayAdapter<String> categoryAdapter;
 
     public static final String EXTRA_RECORD_ID = "record_id";
     private static final int REQUEST_PERMISSION = 1001;
@@ -62,6 +65,7 @@ public class AddEditActivity extends AppCompatActivity {
         ivImage = findViewById(R.id.ivImage);
 
         db = AppDatabase.getInstance(this);
+        categoryManager = new CategoryManager(this);
         initSpinners();
 
         // 判断是否为编辑模式
@@ -111,7 +115,12 @@ public class AddEditActivity extends AppCompatActivity {
                 }
 
                 // 回显下拉框选中项
-                setSpinnerSelection(spCategory, R.array.category_array, editRecord.getCategory());
+                // 分类回显
+                List<String> categoryList = categoryManager.getCategoryList();
+                int categoryIndex = categoryList.indexOf(editRecord.getCategory());
+                if (categoryIndex >= 0) {
+                    spCategory.setSelection(categoryIndex);
+                }
                 setSpinnerSelection(spSource, R.array.source_array, editRecord.getSource());
                 setSpinnerSelection(spStatus, R.array.status_array, editRecord.getStatus());
 
@@ -134,8 +143,10 @@ public class AddEditActivity extends AppCompatActivity {
     }
 
     private void initSpinners() {
-        ArrayAdapter<CharSequence> categoryAdapter = ArrayAdapter.createFromResource(this,
-                R.array.category_array, android.R.layout.simple_spinner_item);
+        // 分类：改为从自定义分类管理器动态加载
+        List<String> categoryList = categoryManager.getCategoryList();
+        categoryAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, categoryManager.getCategoryList());
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spCategory.setAdapter(categoryAdapter);
 
@@ -262,5 +273,27 @@ public class AddEditActivity extends AppCompatActivity {
                 finish();
             });
         }).start();
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshCategorySpinner();
+    }
+
+    private void refreshCategorySpinner() {
+        // 加载最新分类列表
+        List<String> newCategoryList = categoryManager.getCategoryList();
+        categoryAdapter.clear();
+        categoryAdapter.addAll(newCategoryList);
+        categoryAdapter.notifyDataSetChanged();
+
+        // 编辑模式：刷新后重新选中原来的分类
+        if (isEditMode && editRecord != null) {
+            String currentCategory = editRecord.getCategory();
+            int position = newCategoryList.indexOf(currentCategory);
+            if (position >= 0) {
+                spCategory.setSelection(position);
+            }
+        }
     }
 }

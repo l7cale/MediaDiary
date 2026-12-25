@@ -12,10 +12,12 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.RatingBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 import androidx.appcompat.app.AlertDialog;
@@ -40,6 +42,8 @@ public class MainActivity extends AppCompatActivity {
     private String searchKeyword = "";
     private AppDatabase db;
     private Button btnHistory;
+    private CategoryManager categoryManager;
+    private TextView tvManageCategory;
 
     // 给 Fragment 调用的公共方法
     public String getCurrentCategoryFilter() { return currentCategoryFilter; }
@@ -56,8 +60,10 @@ public class MainActivity extends AppCompatActivity {
         viewPager2 = findViewById(R.id.viewPager2);
         fabAdd = findViewById(R.id.fabAdd);
         btnHistory = findViewById(R.id.btnHistory);
+        tvManageCategory = findViewById(R.id.tvManageCategory);
 
         db = AppDatabase.getInstance(this);
+        categoryManager = new CategoryManager(this);
 
         // 初始化分页
         pagerAdapter = new ViewPagerAdapter(this);
@@ -81,11 +87,19 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, AddEditActivity.class);
             startActivityForResult(intent, 1001);
         });
+        tvManageCategory.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, CategoryManagerActivity.class);
+            startActivityForResult(intent, 1003);
+        });
     }
 
     private void initCategorySpinner() {
-        ArrayAdapter<CharSequence> categoryAdapter = ArrayAdapter.createFromResource(this,
-                R.array.filter_category_array, android.R.layout.simple_spinner_item);
+        List<String> categoryList = categoryManager.getCategoryList();
+        // 开头加一个“全部分类”
+        categoryList.add(0, "全部分类");
+
+        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, categoryList);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spFilterCategory.setAdapter(categoryAdapter);
 
@@ -179,9 +193,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        // 新增/编辑/删除返回后刷新
         if (resultCode == RESULT_OK) {
             refreshAllFragments();
+            // 刷新分类筛选选项
+            initCategorySpinner();
         }
     }
 }
