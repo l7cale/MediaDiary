@@ -19,6 +19,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.HashSet;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -45,6 +47,11 @@ public class MainActivity extends AppCompatActivity {
     private CategoryManager categoryManager;
     private TextView tvManageCategory;
 
+    // 批量多选相关
+    private View layoutBatchBar;
+    private TextView tvCancelBatch, tvBatchCount, tvSelectAll, tvBatchTop, tvBatchDelete;
+    private boolean isBatchMode = false;
+
     // 给 Fragment 调用的公共方法
     public String getCurrentCategoryFilter() { return currentCategoryFilter; }
     public String getSearchKeyword() { return searchKeyword; }
@@ -62,6 +69,14 @@ public class MainActivity extends AppCompatActivity {
         btnHistory = findViewById(R.id.btnHistory);
         tvManageCategory = findViewById(R.id.tvManageCategory);
 
+        // 批量操作栏绑定
+        layoutBatchBar = findViewById(R.id.layoutBatchBar);
+        tvCancelBatch = findViewById(R.id.tvCancelBatch);
+        tvBatchCount = findViewById(R.id.tvBatchCount);
+        tvSelectAll = findViewById(R.id.tvSelectAll);
+        tvBatchTop = findViewById(R.id.tvBatchTop);
+        tvBatchDelete = findViewById(R.id.tvBatchDelete);
+
         db = AppDatabase.getInstance(this);
         categoryManager = new CategoryManager(this);
 
@@ -76,6 +91,7 @@ public class MainActivity extends AppCompatActivity {
 
         initCategorySpinner();
         initSearchListener();
+        initBatchButtonClick();
 
         // 历史按钮点击事件
         btnHistory.setOnClickListener(v -> {
@@ -87,10 +103,170 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, AddEditActivity.class);
             startActivityForResult(intent, 1001);
         });
+
         tvManageCategory.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, CategoryManagerActivity.class);
             startActivityForResult(intent, 1003);
         });
+
+        // 页面切换时，若在多选模式则退出
+        viewPager2.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageSelected(int position) {
+                super.onPageSelected(position);
+                if (isBatchMode) {
+                    exitBatchMode();
+                }
+            }
+        });
+
+        // 新版返回键拦截
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (isBatchMode) {
+                    exitBatchMode();
+                } else {
+                    finish();
+                }
+            }
+        });
+    }
+
+    // 批量操作按钮点击事件
+    private void initBatchButtonClick() {
+        // 取消多选
+        tvCancelBatch.setOnClickListener(v -> exitBatchMode());
+
+        // 全选
+        tvSelectAll.setOnClickListener(v -> {
+            MediaRecordAdapter adapter = getCurrentAdapter();
+            List<MediaRecord> currentList = getCurrentFragmentList();
+            if (adapter != null && currentList != null) {
+                adapter.selectAll(currentList);
+                updateBatchCount();
+            }
+        });
+
+        // 批量置顶
+        tvBatchTop.setOnClickListener(v -> {
+            Set<Integer> ids = getCurrentAdapter().getSelectedIds();
+            if (ids.isEmpty()) {
+                Toast.makeText(this, "请先选择记录", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new Thread(() -> {
+                for (int id : ids) {
+                    MediaRecord record = db.mediaDao().getRecordById(id);
+                    if (record != null) {
+                        record.setTop(true);
+                        db.mediaDao().update(record);
+                    }
+                }
+                runOnUiThread(() -> {
+                    refreshAllFragments();
+                    exitBatchMode();
+                    Toast.makeText(this, "已置顶", Toast.LENGTH_SHORT).show();
+                });
+            }).start();
+        });
+
+        // 批量删除
+        tvBatchDelete.setOnClickListener(v -> {
+            Set<Integer> ids = getCurrentAdapter().getSelectedIds();
+            if (ids.isEmpty()) {
+                Toast.makeText(this, "请先选择记录", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle("批量删除")
+                    .setMessage("确定删除选中的 " + ids.size() + " 条记录吗？")
+                    .setPositiveButton("删除", (dialog, which) -> {
+                        new Thread(() -> {
+                            for (int id : ids) {
+                                MediaRecord record = db.mediaDao().getRecordById(id);
+                                if (record != null) {
+                                    db.mediaDao().delete(record);
+                                }
+                            }
+                            runOnUiThread(() -> {
+                                refreshAllFragments();
+                                exitBatchMode();
+                                Toast.makeText(this, "已批量删除", Toast.LENGTH_SHORT).show();
+                            });
+                        }).start();
+                    })
+                    .setNegativeButton("取消", null)
+                    .show();
+        });
+    }
+
+    // 进入多选模式
+    public void enterBatchMode() {
+        isBatchMode = true;
+        layoutBatchBar.setVisibility(View.VISIBLE);
+        updateBatchCount();
+        // 给所有Fragment开启多选模式
+        for (int i = 0; i < pagerAdapter.getItemCount(); i++) {
+            Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + i);
+            if (fragment instanceof WishFragment) {
+                ((WishFragment) fragment).getAdapter().setMultiSelectMode(true);
+            } else if (fragment instanceof WatchingFragment) {
+                ((WatchingFragment) fragment).getAdapter().setMultiSelectMode(true);
+            } else if (fragment instanceof FinishedFragment) {
+                ((FinishedFragment) fragment).getAdapter().setMultiSelectMode(true);
+            }
+        }
+    }
+
+    // 退出多选模式
+    private void exitBatchMode() {
+        isBatchMode = false;
+        layoutBatchBar.setVisibility(View.GONE);
+        for (int i = 0; i < pagerAdapter.getItemCount(); i++) {
+            Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + i);
+            if (fragment instanceof WishFragment) {
+                ((WishFragment) fragment).getAdapter().setMultiSelectMode(false);
+            } else if (fragment instanceof WatchingFragment) {
+                ((WatchingFragment) fragment).getAdapter().setMultiSelectMode(false);
+            } else if (fragment instanceof FinishedFragment) {
+                ((FinishedFragment) fragment).getAdapter().setMultiSelectMode(false);
+            }
+        }
+    }
+
+    // 更新已选数量
+    private void updateBatchCount() {
+        int count = getCurrentAdapter().getSelectedIds().size();
+        tvBatchCount.setText("已选 " + count + " 项");
+    }
+
+    // 获取当前页面的适配器
+    private MediaRecordAdapter getCurrentAdapter() {
+        int currentItem = viewPager2.getCurrentItem();
+        Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + currentItem);
+        if (fragment instanceof WishFragment) {
+            return ((WishFragment) fragment).getAdapter();
+        } else if (fragment instanceof WatchingFragment) {
+            return ((WatchingFragment) fragment).getAdapter();
+        } else if (fragment instanceof FinishedFragment) {
+            return ((FinishedFragment) fragment).getAdapter();
+        }
+        return null;
+    }
+
+    // 获取当前页面的列表数据
+    private List<MediaRecord> getCurrentFragmentList() {
+        int currentItem = viewPager2.getCurrentItem();
+        Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + currentItem);
+        if (fragment instanceof WishFragment) {
+            return ((WishFragment) fragment).getCurrentList();
+        } else if (fragment instanceof WatchingFragment) {
+            return ((WatchingFragment) fragment).getCurrentList();
+        } else if (fragment instanceof FinishedFragment) {
+            return ((FinishedFragment) fragment).getCurrentList();
+        }
+        return null;
     }
 
     private void initCategorySpinner() {
@@ -135,11 +311,22 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < pagerAdapter.getItemCount(); i++) {
             Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + i);
             if (fragment instanceof WishFragment) {
-                ((WishFragment) fragment).loadData();
+                WishFragment frag = (WishFragment) fragment;
+                frag.loadData();
+                // 多选进入回调
+                frag.getAdapter().setOnMultiSelectListener(this::enterBatchMode);
+                // 新增：选中状态变化回调，实时更新顶部计数
+                frag.getAdapter().setOnSelectChangeListener(this::updateBatchCount);
             } else if (fragment instanceof WatchingFragment) {
-                ((WatchingFragment) fragment).loadData();
+                WatchingFragment frag = (WatchingFragment) fragment;
+                frag.loadData();
+                frag.getAdapter().setOnMultiSelectListener(this::enterBatchMode);
+                frag.getAdapter().setOnSelectChangeListener(this::updateBatchCount);
             } else if (fragment instanceof FinishedFragment) {
-                ((FinishedFragment) fragment).loadData();
+                FinishedFragment frag = (FinishedFragment) fragment;
+                frag.loadData();
+                frag.getAdapter().setOnMultiSelectListener(this::enterBatchMode);
+                frag.getAdapter().setOnSelectChangeListener(this::updateBatchCount);
             }
         }
     }
@@ -197,6 +384,10 @@ public class MainActivity extends AppCompatActivity {
             refreshAllFragments();
             // 刷新分类筛选选项
             initCategorySpinner();
+            // 返回页面自动退出多选
+            if (isBatchMode) {
+                exitBatchMode();
+            }
         }
     }
 }

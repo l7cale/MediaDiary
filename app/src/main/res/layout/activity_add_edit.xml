@@ -21,7 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
-            android:hint="名称（电影/动漫/书名）"
+            android:hint="名称"
             android:inputType="text"
             android:background="@drawable/bg_edit_text"
             android:textColor="@color/text_title"
@@ -57,7 +57,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
-            android:hint="想看契机 / 种草原因（选填）"
+            android:hint="想看契机"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_edit_text"
             android:textColor="@color/text_title"
@@ -101,14 +101,13 @@
                 android:layout_height="wrap_content"
                 android:text="从相册选择图片"
                 android:layout_marginTop="12dp"
-                android:textColor="@color/colorPrimary"
+                android:textColor="@android:color/white"
                 android:textSize="13sp"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="8dp"
-                app:backgroundTint="@android:color/transparent"
-                app:strokeColor="@color/colorPrimary"
-                app:strokeWidth="1dp"
-                app:cornerRadius="8dp"/>
+                app:backgroundTint="@color/colorPrimary"
+                app:cornerRadius="8dp"
+                app:elevation="0dp"/>
         </LinearLayout>
 
         <!-- 保存按钮 -->

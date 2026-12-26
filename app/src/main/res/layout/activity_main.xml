@@ -1,46 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="@color/bg_page"
     android:fitsSystemWindows="true">
 
+    <!-- 1. 批量操作栏（最顶部，默认隐藏） -->
+    <LinearLayout
+        android:id="@+id/layoutBatchBar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/colorPrimary"
+        android:paddingHorizontal="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvCancelBatch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="取消"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:padding="8dp"/>
+
+        <TextView
+            android:id="@+id/tvBatchCount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="已选 0 项"
+            android:textColor="@android:color/white"
+            android:textSize="15sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/tvSelectAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="全选"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:padding="8dp"/>
+
+        <TextView
+            android:id="@+id/tvBatchTop"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="置顶"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:padding="8dp"/>
+
+        <TextView
+            android:id="@+id/tvBatchDelete"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="删除"
+            android:textColor="#FFD54F"
+            android:textSize="14sp"
+            android:padding="8dp"/>
+    </LinearLayout>
+
+    <!-- 2. 搜索框 + 分类筛选区 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp">
 
-        <!-- 搜索框 -->
         <EditText
             android:id="@+id/etSearch"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:hint="搜索名称"
-            android:inputType="text"
-            android:imeOptions="actionSearch"
-            android:background="@drawable/bg_edit_text"
-            android:textColor="@color/text_title"
-            android:textColorHint="@color/text_hint"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginTop="8dp"/>
+            android:textSize="14sp"
+            android:background="@android:color/white"
+            android:paddingHorizontal="12dp"/>
 
-        <!-- 分类筛选 -->
+        <!-- 分类筛选行 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp">
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp">
 
             <Spinner
                 android:id="@+id/spFilterCategory"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="48dp"/>
+                android:layout_height="wrap_content"
+                android:background="@null"/>
 
+            <!-- 浏览历史按钮 -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHistory"
                 android:layout_width="wrap_content"
@@ -48,11 +106,15 @@
                 android:text="浏览历史"
                 android:textColor="@android:color/white"
                 android:textSize="14sp"
-                android:paddingHorizontal="16dp"
+                android:paddingHorizontal="14dp"
                 android:paddingVertical="8dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="0dp"
                 app:backgroundTint="@color/colorPrimary"
                 app:cornerRadius="0dp"
                 app:elevation="0dp"/>
+
+            <!-- 分类管理按钮 -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tvManageCategory"
                 android:layout_width="wrap_content"
@@ -60,7 +122,7 @@
                 android:text="管理"
                 android:textColor="@android:color/white"
                 android:textSize="14sp"
-                android:paddingHorizontal="12dp"
+                android:paddingHorizontal="10dp"
                 android:paddingVertical="8dp"
                 android:layout_marginStart="8dp"
                 android:minWidth="0dp"
@@ -68,37 +130,35 @@
                 app:cornerRadius="0dp"
                 app:elevation="0dp"/>
         </LinearLayout>
-
-        <!-- Tab 标签栏 -->
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tabLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/bg_card"
-            app:tabMode="fixed"
-            app:tabGravity="fill"
-            app:tabTextColor="@color/text_secondary"
-            app:tabSelectedTextColor="@color/colorPrimary"
-            app:tabIndicatorColor="@color/colorPrimary"/>
-
-        <!-- 页面滑动容器 -->
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/viewPager2"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"/>
-
     </LinearLayout>
 
-    <!-- 悬浮添加按钮 -->
+    <!-- 3. Tab 标签栏 -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        app:tabTextColor="@color/text_secondary"
+        app:tabSelectedTextColor="@color/colorPrimary"
+        app:tabIndicatorColor="@color/colorPrimary"
+        app:tabMode="fixed"/>
+
+    <!-- 4. 分页列表（占剩余高度） -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager2"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <!-- 悬浮新增按钮 -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAdd"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="24dp"
+        android:layout_margin="16dp"
         android:src="@android:drawable/ic_input_add"
         app:backgroundTint="@color/colorPrimary"
-        app:tint="@android:color/white" />
+        app:tint="@android:color/white"/>
 
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

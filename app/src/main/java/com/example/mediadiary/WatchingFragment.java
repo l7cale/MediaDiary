@@ -22,7 +22,6 @@ public class WatchingFragment extends Fragment {
     private MediaRecordAdapter adapter;
     private List<MediaRecord> recordList = new ArrayList<>();
     private AppDatabase db;
-
     private final String status = "在看";
 
     @Nullable
@@ -37,14 +36,12 @@ public class WatchingFragment extends Fragment {
         adapter = new MediaRecordAdapter(recordList);
         recyclerView.setAdapter(adapter);
 
-        // 条目点击跳详情
         adapter.setOnItemClickListener((position, record) -> {
             if (getActivity() != null) {
                 ((MainActivity) getActivity()).goToDetail(record.getId());
             }
         });
 
-        // 标记完成按钮
         adapter.setOnFinishClickListener((position, record) -> {
             if (getActivity() != null) {
                 ((MainActivity) getActivity()).showFinishDialog(record);
@@ -55,7 +52,6 @@ public class WatchingFragment extends Fragment {
         return view;
     }
 
-    // 按全局筛选条件加载数据
     public void loadData() {
         if (getContext() == null || db == null) return;
         new Thread(() -> {
@@ -80,7 +76,16 @@ public class WatchingFragment extends Fragment {
                 recordList = list;
                 adapter.setData(list);
                 tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+                recyclerView.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
             });
         }).start();
+    }
+
+    public MediaRecordAdapter getAdapter() {
+        return adapter;
+    }
+
+    public List<MediaRecord> getCurrentList() {
+        return recordList;
     }
 }

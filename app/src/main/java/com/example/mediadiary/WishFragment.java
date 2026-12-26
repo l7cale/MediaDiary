@@ -22,7 +22,6 @@ public class WishFragment extends Fragment {
     private MediaRecordAdapter adapter;
     private List<MediaRecord> recordList = new ArrayList<>();
     private AppDatabase db;
-
     private final String status = "想看";
 
     @Nullable
@@ -37,7 +36,7 @@ public class WishFragment extends Fragment {
         adapter = new MediaRecordAdapter(recordList);
         recyclerView.setAdapter(adapter);
 
-        // 条目点击跳详情
+        // 条目点击跳详情（双参数，和适配器接口完全匹配）
         adapter.setOnItemClickListener((position, record) -> {
             if (getActivity() != null) {
                 ((MainActivity) getActivity()).goToDetail(record.getId());
@@ -79,8 +78,20 @@ public class WishFragment extends Fragment {
             requireActivity().runOnUiThread(() -> {
                 recordList = list;
                 adapter.setData(list);
+                // 空状态联动
                 tvEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+                recyclerView.setVisibility(list.isEmpty() ? View.GONE : View.VISIBLE);
             });
         }).start();
+    }
+
+    // 对外提供适配器，后续批量操作会用到
+    public MediaRecordAdapter getAdapter() {
+        return adapter;
+    }
+
+    // 对外提供当前列表数据，后续全选等操作会用到
+    public List<MediaRecord> getCurrentList() {
+        return recordList;
     }
 }
